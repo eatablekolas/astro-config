@@ -128,7 +128,22 @@ return {
         -- add a component to display LSP clients, disable showing LSP progress, and use the right separator
         status.component.lsp {
           lsp_progress = false,
+          padding = { right = 1 },
           surround = { separator = "right" },
+        },
+        -- shows total lines/chars of the buffer, or the selected lines/chars in visual mode
+        status.component.builder {
+          {
+            provider = function()
+              local wc = vim.fn.wordcount()
+              if vim.fn.mode():find "^[vV\22]" then -- v, V, or <C-v>
+                local lines = math.abs(vim.fn.line "v" - vim.fn.line ".") + 1
+                return string.format("%d lines, %d chars", lines, wc.visual_chars)
+              end
+              return string.format("%d lines, %d chars", vim.fn.line "$", wc.chars)
+            end,
+          },
+          surround = { separator = "tab", color = "file_info_bg" },
         },
         -- NvChad has some nice icons to go along with information, so we can create a parent component to do this
         -- all of the children of this table will be treated together as a single component
