@@ -20,6 +20,7 @@ return {
         GitAdd = "",
         GitChange = "",
         GitDelete = "",
+        TextCount = "\u{f036}",
       },
       -- modify variables used by heirline but not defined in the setup call directly
       status = {
@@ -131,19 +132,27 @@ return {
           padding = { right = 1 },
           surround = { separator = "right" },
         },
-        -- shows total lines/chars of the buffer, or the selected lines/chars in visual mode
-        status.component.builder {
-          {
-            provider = function()
-              local wc = vim.fn.wordcount()
-              if vim.fn.mode():find "^[vV\22]" then -- v, V, or <C-v>
-                local lines = math.abs(vim.fn.line "v" - vim.fn.line ".") + 1
-                return string.format("%d lines, %d chars", lines, wc.visual_chars)
-              end
-              return string.format("%d lines, %d chars", vim.fn.line "$", wc.chars)
-            end,
+        -- shows total lines/words/chars of the buffer, or the selected lines/words/chars in visual mode
+        -- (only for .txt and .md files)
+        {
+          condition = function()
+            local ext = vim.fn.expand("%:e"):lower()
+            return ext == "txt" or ext == "md"
+          end,
+          status.component.builder {
+            { provider = require("astroui").get_icon("TextCount", 1) },
+            {
+              provider = function()
+                local wc = vim.fn.wordcount()
+                if vim.fn.mode():find "^[vV\22]" then -- v, V, or <C-v>
+                  local lines = math.abs(vim.fn.line "v" - vim.fn.line ".") + 1
+                  return string.format("%d lines, %d words, %d chars", lines, wc.visual_words, wc.visual_chars)
+                end
+                return string.format("%d lines, %d words, %d chars", vim.fn.line "$", wc.words, wc.chars)
+              end,
+            },
+            padding = { right = 1 },
           },
-          surround = { separator = "tab", color = "file_info_bg" },
         },
         -- NvChad has some nice icons to go along with information, so we can create a parent component to do this
         -- all of the children of this table will be treated together as a single component
