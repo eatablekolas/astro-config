@@ -9,7 +9,6 @@ return {
       -- use latexmk (bundled with MiKTeX) to build in the background
       vim.g.vimtex_compiler_method = "latexmk"
       vim.g.vimtex_compiler_latexmk = {
-        build_dir = "build",
         continuous = 1,
       }
 
@@ -47,7 +46,7 @@ return {
               build = {
                 executable = "latexmk",
                 args = { "-pdf", "-interaction=nonstopmode", "-synctex=1", "%f" },
-                onSave = true,
+                onSave = false, -- VimTeX already builds on save; two latexmk runs corrupt each other's aux files
               },
               forwardSearch = {
                 executable = "C:/Users/Tymbe/AppData/Local/SumatraPDF/SumatraPDF.exe",
